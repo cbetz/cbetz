@@ -48,6 +48,26 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
     link: "https://www.lastehr.com",
     repo: "https://github.com/cbetz/last-ehr",
   },
+  "pixel-media": {
+    title: "Pixel Media",
+    oneLiner:
+      "AI-generated isometric pixel-art map of Media Borough, Pennsylvania, built on Pixel Philly",
+    blurb:
+      "Pixel Media is an isometric pixel-art map of Media Borough, the seat of Delaware County, Pennsylvania. It is built on Pixel Philly by Stephen Stirling (MIT license): the code, the camera, and the method come from that project, which in turn credits isometric-nyc and tiny.london. The work here is the port to another town and its data, fixes to the drawing, a function that fetches live transit and weather only on demand, and the site. The map is an AI-generated illustration, not a survey: an image model draws it from a 3D render of open data. SEPTA's trolley, buses, and trains move on it from live reports, and rain or snow falls on it when it falls at Philadelphia International Airport.",
+    category: "Web app",
+    year: "2026",
+    role: "Solo build",
+    stack: ["Python", "three.js", "Qwen-Image-Edit-2511", "OpenSeadragon", "Cloudflare Pages"],
+    highlights: [
+      "Code, camera, and method come from Pixel Philly by Stephen Stirling (MIT license); the work here is the port to Media Borough, the drawing fixes, and the site",
+      "A 3D scene of the borough and its surroundings, from 14 credited open-data sources: 3,002 buildings with LiDAR heights and roof shapes, and 18,891 stylized trees",
+      "Rendered in 28 frames of 1,024 px and redrawn as pixel art by an AI image model (Qwen-Image-Edit-2511): an 8,192 by 5,120 pixel map (28 of its 40 cells), about 0.3 m per pixel",
+      "Drawing fixes: a window layout that keeps the image model off the map's empty cells, and rule-based repaints of water it lost and trolley rails it cut short on State Street",
+      "Live SEPTA vehicles and airport weather from one on-demand function beside a static site: sources are asked only while someone is looking",
+    ],
+    featured: false,
+    link: "https://media.cbetz.com",
+  },
   ratebook: {
     title: "Ratebook",
     oneLiner: "Open-source electricity rate engine, tariff database, and MCP server",
@@ -251,6 +271,7 @@ export const PROJECT_POST_LINKS: Record<string, string[]> = Object.entries(
 export const PROJECT_ORDER = [
   "trove-project",
   "last-ehr",
+  "pixel-media",
   "ratebook",
   "confluence-agent-cli",
   "feedguard",
