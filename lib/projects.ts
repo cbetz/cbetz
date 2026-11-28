@@ -67,6 +67,7 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
     ],
     featured: false,
     link: "https://media.cbetz.com",
+    repo: "https://github.com/cbetz/pixel-media",
   },
   ratebook: {
     title: "Ratebook",
