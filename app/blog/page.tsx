@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import Container from "@/components/container";
+import { pageMetadata } from "@/lib/page-metadata";
 import JsonLd from "@/components/json-ld";
 import RecentPosts from "@/components/recent-posts";
 import { getAllPostsForHome } from "@/lib/api";
@@ -8,13 +8,13 @@ import { withoutMovedPosts } from "@/lib/moved";
 import { collectionPageSchema } from "@/lib/schema";
 
 const DESCRIPTION =
-  "Notes on building software, AI, and the occasional side project, by Chris Betz.";
+  "Engineering articles by Chris Betz on testing AI agents, calculating electricity bills from utility tariffs and building mobile apps with AWS Amplify.";
 
-export const metadata: Metadata = {
-  title: "Writing",
-  description: DESCRIPTION,
-  alternates: { canonical: "/blog" },
-};
+export const metadata = pageMetadata(
+  "/blog",
+  "Engineering notes on AI agents and software",
+  DESCRIPTION
+);
 
 export default async function BlogIndex() {
   const { isEnabled: preview } = await draftMode();
@@ -35,7 +35,8 @@ export default async function BlogIndex() {
           Writing
         </h1>
         <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-          Notes on building software, AI, and the occasional side project.
+          What I learned testing AI browser agents, calculating electricity
+          bills and building mobile apps.
         </p>
       </header>
       <div className="mt-10 md:mt-12">

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { EnrichedPortfolioItem } from "@/lib/types";
 
 function yearOf(item: EnrichedPortfolioItem): string | null {
@@ -48,11 +49,60 @@ export default function WorkList({
   items: EnrichedPortfolioItem[];
 }) {
   if (items.length === 0) return null;
+  // Projects with a dedicated action can be tried directly or read about.
+  const previews = items.filter((item) => item.coverImage && item.action);
+  const rows = items.filter((item) => !previews.includes(item));
   return (
-    <ul className="divide-y divide-hairline">
-      {items.map((item) => (
-        <WorkRow key={item.slug} item={item} />
-      ))}
-    </ul>
+    <>
+      {previews.length > 0 && (
+        <ul className="mb-5 grid gap-8 border-b border-hairline pb-7 sm:grid-cols-2 sm:gap-6">
+          {previews.map(({ slug, title, coverImage, oneLiner, action, link }) => (
+            <li key={slug} className="reveal flex flex-col items-start">
+              <Link href={`/portfolio/${slug}`} className="group block flex-1">
+                {coverImage && (
+                  <Image
+                    src={coverImage.url}
+                    alt={coverImage.alt ?? ""}
+                    width={coverImage.width}
+                    height={coverImage.height}
+                    sizes="(min-width: 640px) 300px, calc(100vw - 48px)"
+                    className="aspect-[16/9] w-full rounded-lg object-cover ring-1 ring-hairline"
+                  />
+                )}
+                <span className="mt-4 flex items-center gap-2 font-serif text-xl font-semibold tracking-tight">
+                  {title}
+                  <ArrowRight
+                    aria-hidden
+                    strokeWidth={1.75}
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  {oneLiner}
+                </span>
+              </Link>
+              {link && (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="u-link mt-3 inline-flex items-center gap-1 text-sm font-medium"
+                >
+                  {action}
+                  <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {rows.length > 0 && (
+        <ul className="divide-y divide-hairline">
+          {rows.map((item) => (
+            <WorkRow key={item.slug} item={item} />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

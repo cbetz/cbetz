@@ -14,7 +14,7 @@ export async function getBlurDataURL(url: string): Promise<string | undefined> {
 export async function withBlur<T extends { coverImage?: ContentfulAsset }>(
   item: T
 ): Promise<T> {
-  if (!item.coverImage?.url) return item;
+  if (!item.coverImage?.url || item.coverImage.url.startsWith("/")) return item;
   const blurDataURL = await getBlurDataURL(item.coverImage.url);
   return {
     ...item,

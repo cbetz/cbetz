@@ -10,6 +10,7 @@ import JsonLd from "@/components/json-ld";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteGraph } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/page-metadata";
 import "@/styles/index.css";
 
 const geistSans = Geist({
@@ -31,14 +32,16 @@ const stixSerif = STIX_Two_Text({
   display: "swap",
 });
 
+const HOME_TITLE = "Chris Betz – Head of Engineering at Altitude | Healthcare AI";
+
 export const metadata: Metadata = {
+  ...pageMetadata(
+    "/",
+    HOME_TITLE,
+    "Chris Betz leads engineering at Altitude, building AI tools for primary care. Explore his open-source software, articles and side projects from Media, PA."
+  ),
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Chris Betz, Head of Engineering at Altitude",
-    template: "%s | Chris Betz",
-  },
-  description:
-    "Chris Betz is Head of Engineering at Altitude, building real-world AI systems for healthcare. Two decades shipping software across web, mobile, and applied AI.",
+  title: { default: HOME_TITLE, template: "%s | Chris Betz" },
   authors: [{ name: "Chris Betz", url: SITE_URL }],
   creator: "Chris Betz",
   icons: {
@@ -53,18 +56,6 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/favicon/site.webmanifest",
-  alternates: {
-    canonical: "/",
-    types: {
-      "application/rss+xml": "/feed.xml",
-    },
-  },
-  openGraph: {
-    type: "website",
-    siteName: "cbetz.com",
-    url: "/",
-    locale: "en_US",
-  },
   twitter: {
     card: "summary_large_image",
     creator: "@thechrisbetz",
@@ -107,7 +98,9 @@ export default async function RootLayout({
           <Alert preview={preview} />
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+              {children}
+            </main>
             <Footer />
           </div>
           <Analytics />

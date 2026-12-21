@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import type { Post } from "@/lib/types";
 
 export default function RecentPosts({
@@ -30,7 +30,7 @@ export default function RecentPosts({
               dateTime={post.date}
               className="shrink-0 font-mono text-xs uppercase tracking-wide tabular-nums text-muted-foreground"
             >
-              {format(new Date(post.date), "MMM d, yyyy")}
+              {format(parseISO(post.date), "MMM d, yyyy")}
             </time>
           </Link>
         </li>

@@ -29,7 +29,7 @@ const ITEMS: { icon: IconComponent; label: string; sub: string }[] = [
 export default function Capabilities() {
   return (
     <section className="reveal">
-      <p className="eyebrow mb-6">What I do</p>
+      <h2 className="eyebrow mb-6">What I do</h2>
       <ul className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
         {ITEMS.map(({ icon: Icon, label, sub }) => (
           <li key={label} className="flex gap-3.5">

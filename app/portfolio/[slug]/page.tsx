@@ -10,7 +10,7 @@ import PostBody from "@/components/post-body";
 import RelatedLinks from "@/components/related-links";
 import { Separator } from "@/components/ui/separator";
 import {
-  getAllPortfolioItemsWithSlug,
+  getAllPortfolioItems,
   getAllPostsForHome,
   getPortfolioItemAndMorePortfolioItems,
 } from "@/lib/api";
@@ -22,7 +22,7 @@ import { breadcrumbSchema, creativeWorkSchema } from "@/lib/schema";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const allItems = await getAllPortfolioItemsWithSlug();
+  const allItems = await getAllPortfolioItems(false);
   return allItems.map(({ slug }) => ({ slug }));
 }
 
@@ -35,9 +35,11 @@ export async function generateMetadata({
   const { isEnabled: preview } = await draftMode();
   const { post } = await getPortfolioItemAndMorePortfolioItems(slug, preview);
   if (!post) return {};
-  const description = post.oneLiner ?? post.excerpt;
+  const title = post.pageTitle ?? post.title;
+  const description = post.excerpt;
+  const images = post.coverImage?.alt ? [post.coverImage] : undefined;
   return {
-    title: post.title,
+    title,
     description,
     alternates: {
       canonical: `/portfolio/${post.slug}`,
@@ -45,16 +47,19 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "article",
-      title: post.title,
+      title,
       description,
+      ...(images && { images }),
       url: `/portfolio/${post.slug}`,
       publishedTime: post.date,
+      modifiedTime: post.modified,
       authors: ["Chris Betz"],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title,
       description,
+      ...(images && { images }),
     },
   };
 }
@@ -96,9 +101,10 @@ export default async function PortfolioItemPage({
       <JsonLd
         data={creativeWorkSchema({
           title: post.title,
-          excerpt: post.oneLiner ?? post.excerpt,
+          excerpt: post.excerpt,
           image: post.coverImage?.url,
           date: post.date,
+          modified: post.modified,
           slug: post.slug,
           link: post.link,
           tags: post.tags,
@@ -119,23 +125,15 @@ export default async function PortfolioItemPage({
             { name: post.title, href: `/portfolio/${post.slug}` },
           ]}
           title={post.title}
-          date={post.date}
+          summary={post.excerpt}
+          date={post.modified ?? post.date}
+          updated={!!post.modified}
           coverImage={post.coverImage}
-          tags={post.stack ?? post.tags}
+          tags={facts.length ? undefined : post.tags}
           externalLink={post.link}
+          action={post.action}
           repoLink={post.repo}
         />
-
-        {facts.length > 0 && (
-          <dl className="mb-10 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-hairline py-5 text-sm sm:grid-cols-3">
-            {facts.map(({ label, value }) => (
-              <div key={label}>
-                <dt className="eyebrow mb-1">{label}</dt>
-                <dd className="tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
 
         {post.highlights && post.highlights.length > 0 && (
           <section className="mb-10">
@@ -157,6 +155,23 @@ export default async function PortfolioItemPage({
         )}
 
         <PostBody content={post.content} />
+
+        {facts.length > 0 && (
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-hairline pt-5 text-sm sm:grid-cols-3">
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="eyebrow mb-1">{label}</dt>
+                <dd className="tabular-nums">{value}</dd>
+              </div>
+            ))}
+            {!!post.tags?.length && (
+              <div className="col-span-full">
+                <dt className="eyebrow mb-1">Built with</dt>
+                <dd>{post.tags.join(" · ")}</dd>
+              </div>
+            )}
+          </dl>
+        )}
       </article>
 
       <RelatedLinks title="Writing about this project" links={relatedPosts} />

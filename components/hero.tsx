@@ -21,16 +21,19 @@ export default function Hero() {
             >
               Altitude
             </Link>
-            , building real-world AI for healthcare.
+            , building AI tools for primary care teams.
           </p>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Two decades turning hard, regulated problems into software that
-            ships across web, mobile, and applied AI.
+            I’ve spent two decades building healthcare software and leading
+            engineering teams. I live in Media, Pennsylvania, just outside
+            Philadelphia.
           </p>
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Before Altitude: CTO at aptihealth, leader of 30+ engineers at
-            Brightside Health, CTO of New Ocean Health for nine years, and
-            engineer at Take Care Health (acquired by Walgreens).
+            I was CTO at aptihealth and New Ocean Health and led a team of
+            30+ engineers at Brightside Health.{" "}
+            <Link href="/about" className="u-link text-foreground">
+              More about me
+            </Link>
           </p>
         </div>
         <div className="animate-in fade-in slide-in-from-bottom-2 flex flex-wrap items-center gap-5 pt-1 delay-200 duration-500">
@@ -61,7 +64,7 @@ export default function Hero() {
           width={240}
           height={240}
           priority
-          className="size-32 rounded-full object-cover ring-1 ring-hairline md:size-44"
+          className="size-32 rounded-full object-cover object-top ring-1 ring-hairline md:size-44"
         />
       </div>
     </section>

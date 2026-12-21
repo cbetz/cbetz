@@ -36,6 +36,7 @@
 }
 
 .markdown code {
+  overflow-wrap: anywhere;
   @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em] font-mono;
 }
 

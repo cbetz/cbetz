@@ -1,36 +1,64 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Container from "@/components/container";
+import { pageMetadata } from "@/lib/page-metadata";
 import ContactEmail from "@/components/contact-email";
 
-export const metadata: Metadata = {
-  title: "Now",
-  description:
-    "What Chris Betz is focused on right now: building production AI for healthcare at Altitude.",
-  alternates: { canonical: "/now" },
-};
+const DESCRIPTION =
+  "What Chris Betz is building at Altitude, plus two side projects, Set by Step’s interactive LEGO® guides and Pixel Media’s live map of Media, PA.";
 
-const LAST_UPDATED = "June 2026";
+export const metadata = pageMetadata(
+  "/now",
+  "What I’m working on now",
+  DESCRIPTION
+);
+
+const LAST_UPDATED = "December 2026";
 
 const SECTIONS: { heading: string; body: ReactNode }[] = [
   {
     heading: "Building",
-    body: "Leading engineering at Altitude, building production AI for healthcare. Right now that means LLM- and agent-driven clinical pipelines, the evaluation and governance that make them trustworthy, and EHR integrations (Epic, athenahealth, SMART on FHIR).",
+    body: "I lead engineering at Altitude. My team builds AI tools for primary care, evaluates how they perform and connects them to electronic health records through Epic, athenahealth and SMART on FHIR.",
   },
   {
     heading: "Thinking about",
-    body: "How to make AI dependable enough for regulated, high-stakes settings: the evaluation, guardrails, and team practices that keep clinical AI honest, not just impressive in a demo.",
-  },
-  {
-    heading: "Tinkering on",
     body: (
       <>
-        <Link href="/portfolio/trove-project" className="u-link text-foreground">
-          Trove
+        When an AI assistant proposes a change to a patient chart, what does
+        a clinician need to see before approving it? I’ve been exploring that
+        question with{" "}
+        <Link href="/portfolio/last-ehr" className="u-link text-foreground">
+          Last EHR
         </Link>
-        : open-source lookup tools and Claude skills for underused public
-        healthcare data (CMS cost reports, IRS 990s, FDA approvals).
+        .
+      </>
+    ),
+  },
+  {
+    heading: "Set by Step",
+    body: (
+      <>
+        I started with a PDF and a question. Could I turn a set of LEGO®
+        instructions into a video that shows each piece going into place?{" "}
+        <Link href="/portfolio/set-by-step" className="u-link text-foreground">
+          Set by Step
+        </Link>{" "}
+        now lets you pause the video and turn the model around in 3D without
+        losing your spot.
+      </>
+    ),
+  },
+  {
+    heading: "Pixel Media",
+    body: (
+      <>
+        I’ve been adding places to{" "}
+        <Link href="/portfolio/pixel-media" className="u-link text-foreground">
+          Pixel Media
+        </Link>
+        , my pixel art map of Media, Pennsylvania. You can search for the
+        courthouse, the library or the theatre and send someone a link that
+        opens right there.
       </>
     ),
   },

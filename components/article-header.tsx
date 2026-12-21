@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ContentfulAsset } from "@/lib/types";
@@ -11,6 +11,9 @@ type Props = {
   breadcrumb: Crumb[];
   title: string;
   date: string;
+  updated?: boolean;
+  summary?: string;
+  action?: string;
   coverImage?: ContentfulAsset;
   tags?: string[] | null;
   externalLink?: string | null;
@@ -22,6 +25,9 @@ export default function ArticleHeader({
   breadcrumb,
   title,
   date,
+  updated,
+  summary,
+  action,
   coverImage,
   tags,
   externalLink,
@@ -58,6 +64,11 @@ export default function ArticleHeader({
       <h1 className="font-serif text-3xl font-semibold leading-[1.12] tracking-tight md:text-4xl">
         {title}
       </h1>
+      {summary && (
+        <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+          {summary}
+        </p>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground sm:gap-x-4">
         {byline && (
@@ -72,7 +83,8 @@ export default function ArticleHeader({
           </>
         )}
         <time dateTime={date} className="tabular-nums">
-          {format(new Date(date), "MMMM d, yyyy")}
+          {updated && "Updated "}
+          {format(parseISO(date), "MMMM d, yyyy")}
         </time>
         {tags && tags.length > 0 && (
           <>
@@ -88,43 +100,42 @@ export default function ArticleHeader({
             </ul>
           </>
         )}
-        {externalLink && (
-          <>
-            <span aria-hidden>·</span>
+      </div>
+
+      {(externalLink || repoLink) && (
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+          {externalLink && (
             <a
               href={externalLink}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-foreground u-link"
+              className="u-link inline-flex items-center gap-1"
             >
-              Visit
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
+              {action ?? `Visit ${title}`}
+              <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
             </a>
-          </>
-        )}
-        {repoLink && (
-          <>
-            <span aria-hidden>·</span>
+          )}
+          {repoLink && (
             <a
               href={repoLink}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-foreground u-link"
+              className="u-link inline-flex items-center gap-1"
             >
-              Source
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
+              View source
+              <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
             </a>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {coverImage?.url && (
         <Image
           src={coverImage.url}
-          alt={`Cover image for ${title}`}
+          alt={coverImage.alt ?? `Cover image for ${title}`}
           width={coverImage.width}
           height={coverImage.height}
-          sizes="(min-width: 768px) 672px, 100vw"
+          sizes="(min-width: 672px) 624px, calc(100vw - 48px)"
           {...(coverImage.blurDataURL && {
             placeholder: "blur" as const,
             blurDataURL: coverImage.blurDataURL,

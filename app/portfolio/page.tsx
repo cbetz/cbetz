@@ -1,19 +1,19 @@
-import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import Container from "@/components/container";
+import { pageMetadata } from "@/lib/page-metadata";
 import JsonLd from "@/components/json-ld";
 import WorkList from "@/components/work-list";
 import { getAllPortfolioItems } from "@/lib/api";
 import { collectionPageSchema } from "@/lib/schema";
 
 const DESCRIPTION =
-  "Selected work by Chris Betz: healthcare AI, web apps, and mobile, from open-source tools to production platforms.";
+  "Explore projects by Chris Betz, from open-source healthcare tools like Trove and Last EHR to interactive LEGO® guides and a live map of Media, PA.";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: DESCRIPTION,
-  alternates: { canonical: "/portfolio" },
-};
+export const metadata = pageMetadata(
+  "/portfolio",
+  "Healthcare AI, developer tools and side projects",
+  DESCRIPTION
+);
 
 export default async function PortfolioIndex() {
   const { isEnabled: preview } = await draftMode();
@@ -36,8 +36,8 @@ export default async function PortfolioIndex() {
           Selected work
         </h1>
         <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-          Healthcare AI and the tools around it, plus the side projects I ship
-          to keep my hands in the code.
+          I build software for healthcare teams. Outside work, I make tools
+          for developers, interactive guides and the occasional map of my town.
         </p>
       </header>
       {items.length === 0 && (

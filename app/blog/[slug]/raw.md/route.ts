@@ -1,9 +1,7 @@
 import { draftMode } from "next/headers";
 import { getPostAndMorePosts } from "@/lib/api";
 import { richTextToMarkdown } from "@/lib/markdown";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.cbetz.com";
+import { SITE_URL } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
 
@@ -13,19 +11,21 @@ export async function GET(_req: Request, { params }: { params: Params }) {
   const { post } = await getPostAndMorePosts(slug, preview);
   if (!post) return new Response("Not found", { status: 404 });
 
+  const url = `${SITE_URL}/blog/${post.slug}`;
   const body = renderPost({
     title: post.title,
     date: post.date,
     author: post.author.name,
     excerpt: post.excerpt,
-    url: `${SITE_URL}/blog/${post.slug}`,
+    url,
     content: richTextToMarkdown(post.content.json),
   });
 
   return new Response(body, {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      Link: `<${url}>; rel="canonical"`,
+      "Cache-Control": preview ? "private, no-store" : "public, max-age=3600, s-maxage=3600",
     },
   });
 }

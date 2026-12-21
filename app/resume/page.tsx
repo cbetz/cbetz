@@ -1,18 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/container";
+import { pageMetadata } from "@/lib/page-metadata";
 import ContactEmail from "@/components/contact-email";
 import JsonLd from "@/components/json-ld";
 import PrintButton from "@/components/print-button";
 import { EDUCATION, EXPERIENCE } from "@/lib/experience";
 import { profilePageSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Resume",
-  description:
-    "Resume of Chris Betz: Head of Engineering at Altitude, twice a CTO, two decades building healthcare software across web, mobile, and applied AI.",
-  alternates: { canonical: "/resume" },
-};
+const DESCRIPTION =
+  "Chris Betz’s résumé covers two decades building healthcare software, including engineering leadership at Altitude, aptihealth, Brightside Health and New Ocean Health.";
+
+export const metadata = pageMetadata(
+  "/resume",
+  "Engineering leadership résumé",
+  DESCRIPTION
+);
 
 const FOCUS_AREAS = [
   "Applied AI in healthcare",
@@ -32,7 +34,7 @@ const SELECTED_PROJECTS = [
   {
     title: "Last EHR",
     href: "/portfolio/last-ehr",
-    line: "Low-code platform for composing a headless EHR with AI agents.",
+    line: "Open-source AI tools for reading FHIR charts and reviewing proposed changes before saving them.",
   },
 ];
 

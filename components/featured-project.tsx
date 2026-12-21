@@ -33,9 +33,9 @@ export default function FeaturedProject({
         <p className="eyebrow mb-2">
           Featured{item.category ? ` · ${item.category}` : ""}
         </p>
-        <h3 className="font-serif text-xl font-semibold tracking-tight md:text-2xl">
+        <h2 className="font-serif text-xl font-semibold tracking-tight md:text-2xl">
           {item.title}
-        </h3>
+        </h2>
         <p className="mt-2 leading-relaxed text-muted-foreground">
           {item.blurb ?? item.excerpt}
         </p>

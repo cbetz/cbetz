@@ -1,56 +1,39 @@
 import type { MetadataRoute } from "next";
-import {
-  getAllPortfolioItemsWithSlug,
-  getAllPostsWithSlug,
-} from "@/lib/api";
+import { getAllPortfolioItems, getAllPostsWithSlug } from "@/lib/api";
 import { withoutMovedPosts } from "@/lib/moved";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.cbetz.com";
+import { PROFILE_MODIFIED } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, items] = await Promise.all([
     getAllPostsWithSlug(),
-    getAllPortfolioItemsWithSlug(),
+    getAllPortfolioItems(false),
   ]);
 
-  const livePosts = withoutMovedPosts(posts ?? []);
-
-  // Newest content date stands in for "when the site last changed". Stamping
-  // every static route with `new Date()` on each build asserts a freshness
-  // that isn't real, and Google learns to discount the signal.
-  const latestContentDate = [
-    ...livePosts.map((p) => p.date),
-    ...(items ?? []).map((i) => i.date),
-  ]
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-  const siteModified = latestContentDate
-    ? new Date(latestContentDate)
-    : new Date();
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, lastModified: siteModified, priority: 1.0 },
-    { url: `${SITE_URL}/about`, lastModified: siteModified, priority: 0.9 },
-    { url: `${SITE_URL}/portfolio`, lastModified: siteModified, priority: 0.9 },
-    { url: `${SITE_URL}/blog`, lastModified: siteModified, priority: 0.8 },
-    { url: `${SITE_URL}/resume`, lastModified: siteModified, priority: 0.8 },
-    { url: `${SITE_URL}/now`, lastModified: siteModified, priority: 0.5 },
-  ];
-
-  const postRoutes: MetadataRoute.Sitemap = livePosts.map((post) => ({
+  const livePosts = withoutMovedPosts(posts);
+  const postRoutes = livePosts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.date),
-    priority: 0.7,
+  }));
+  const portfolioRoutes = items.map((item) => ({
+    url: `${SITE_URL}/portfolio/${item.slug}`,
+    lastModified: new Date(item.modified ?? item.date),
   }));
 
-  const portfolioRoutes: MetadataRoute.Sitemap =
-    items?.map((item) => ({
-      url: `${SITE_URL}/portfolio/${item.slug}`,
-      lastModified: new Date(item.date),
-      priority: 0.7,
-    })) ?? [];
-
-  return [...staticRoutes, ...postRoutes, ...portfolioRoutes];
+  // Indexes change when their content changes. A project update shouldn't
+  // change the reported modification date of a profile or a blog post.
+  const latest = (dates: Date[]) =>
+    dates.length ? new Date(Math.max(...dates.map((date) => date.getTime()))) : undefined;
+  const writing = postRoutes.map((route) => route.lastModified);
+  const work = portfolioRoutes.map((route) => route.lastModified);
+  return [
+    { url: `${SITE_URL}/`, lastModified: latest([new Date(PROFILE_MODIFIED), ...writing, ...work]) },
+    { url: `${SITE_URL}/about`, lastModified: PROFILE_MODIFIED },
+    { url: `${SITE_URL}/portfolio`, lastModified: latest(work) },
+    { url: `${SITE_URL}/blog`, lastModified: latest(writing) },
+    { url: `${SITE_URL}/resume`, lastModified: PROFILE_MODIFIED },
+    { url: `${SITE_URL}/now`, lastModified: "2026-12-20" },
+    ...postRoutes,
+    ...portfolioRoutes,
+  ];
 }

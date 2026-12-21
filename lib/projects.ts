@@ -1,18 +1,20 @@
+import { CASE_STUDIES } from "./case-studies";
+import { code, heading, link, paragraph, richText } from "./rich-text";
 import type {
   EnrichedPortfolioItem,
   PortfolioItem,
   ProjectMeta,
 } from "./types";
 
-// Curated editorial metadata for each portfolio project, keyed by Contentful
-// slug. Contentful owns the cover image, rich-text body, and date; this layer
-// adds the framing the redesigned index + case studies need.
+// Most projects use Contentful for the body and cover. The newer case
+// studies include those fields here so they also work without the CMS.
 export const PROJECT_META: Record<string, ProjectMeta> = {
+  ...CASE_STUDIES,
   "trove-project": {
     title: "Trove",
     oneLiner: "Open-source lookup tools and Claude skills for public healthcare data",
     blurb:
-      "Federal healthcare data is public but barely usable: CMS publishes Medicare Cost Reports as headerless 100,000-row CSVs, the IRS ships Form 990s as bulk XML, and the FDA scatters drug-approval reviews across hundreds of PDF directories. Trove does the parsing, joining, and packaging. It covers 1,295 nonprofit hospital systems (CMS Worksheet S-10 against IRS 990 Schedule H, side by side) and 218 FDA novel drug approvals from 2021 to 2024 across both CDER and CBER. Every dataset ships twice: as a search-first web lookup for people, and as an installable Claude skill that reads the underlying filings at query time for agents.",
+      "How much charity care does a hospital provide? Trove puts Medicare cost reports and IRS filings side by side for 1,295 nonprofit hospital systems. You can also search FDA reviews for 218 drug approvals or query the underlying documents with Claude.",
     category: "Healthcare AI",
     year: "2026",
     role: "Solo build",
@@ -29,45 +31,41 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
   },
   "last-ehr": {
     title: "Last EHR",
-    oneLiner:
-      "A protocol and reference implementation for approval-gated AI agent writes on FHIR",
+    pageTitle: "Last EHR – AI tools for FHIR patient charts",
+    oneLiner: "Open-source AI tools for reading FHIR charts and reviewing proposed changes before they’re saved.",
     blurb:
-      "When an AI agent writes to a patient chart, the step between \"the agent wants to write\" and \"the chart changed\" has no standard. CDS Hooks covers EHR-initiated suggestions, HL7's AI Transparency IG covers after-the-fact provenance, and MCP covers transport, but none of them define what an agent-initiated write a human must approve actually is. Last EHR specifies that missing layer as Approval-Gated Agent Writes on FHIR: Proposal, Decision, Commit, Audit. A write tool never executes; it emits the exact FHIR resource it would create and waits for a reviewer. Two independent implementations run in the repo, plus a conformance suite that verifies any implementation using its own FHIR reads.",
+      "Last EHR lets an assistant propose a change to a patient chart. A person reviews the patient and the exact fields before the change can be saved.",
+    modified: "2026-12-20",
+    content: richText(
+      heading("What happens if you decline a change?"),
+      paragraph(
+        "In the ",
+        link("Last EHR walkthrough", "https://www.lastehr.com/"),
+        ", approve one observation and decline the next. Read the synthetic patient’s chart after each decision. You’ll find one new observation after the first decision and no further change after the second."
+      ),
+      paragraph(
+        "I wrote the ",
+        link("Approval-Gated Agent Writes on FHIR draft", "https://github.com/cbetz/last-ehr/blob/main/docs/agent-write-protocol.md"),
+        " to specify the four steps I wanted both clients to follow. An assistant proposes a resource, a person decides, the server commits an approved change and the system records the outcome."
+      ),
+      paragraph(
+        "The ",
+        link("conformance suite", "https://github.com/cbetz/last-ehr/blob/main/docs/conformance.md"),
+        " reads the FHIR server independently to check whether the result matches the decision."
+      )
+    ),
     category: "Healthcare AI",
     year: "2026",
     role: "Solo build",
     stack: ["TypeScript", "Next.js", "FHIR", "MCP", "Medplum"],
     highlights: [
-      "Specifies a protocol, not just an app: Proposal to Decision to Commit to Audit, RFC 2119 language, extracted from two running implementations rather than designed on paper",
-      "Two conforming hosts from one spec: a web approval card and MCP elicitation-gated write tools, so the protocol is proven framework-neutral",
-      "Ships an executable conformance suite (npx @lastehr/agent-write-conformance) that verifies implementations against real FHIR reads instead of self-reported claims",
-      "A layer, not an EHR: runs on any headless FHIR backend (Medplum, HAPI, Firely, Aidbox), is never the system of record, and stores no PHI of its own",
-      "Published to npm and the official MCP Registry, with a zero-signup synthetic-data demo where every write passes through the approval gate",
+      "Read patient charts in the web app or through the Model Context Protocol (MCP).",
+      "Inspect the exact fields of a proposed note, observation or task before saving.",
+      "The web approval card and MCP approval prompt follow the same protocol.",
     ],
     featured: true,
     link: "https://www.lastehr.com",
     repo: "https://github.com/cbetz/last-ehr",
-  },
-  "pixel-media": {
-    title: "Pixel Media",
-    oneLiner:
-      "AI-generated isometric pixel-art map of Media Borough, Pennsylvania, built on Pixel Philly",
-    blurb:
-      "Pixel Media is an isometric pixel-art map of Media Borough, the seat of Delaware County, Pennsylvania. It is built on Pixel Philly by Stephen Stirling (MIT license): the code, the camera, and the method come from that project, which in turn credits isometric-nyc and tiny.london. The work here is the port to another town and its data, fixes to the drawing, a function that fetches live transit and weather only on demand, and the site. The map is an AI-generated illustration, not a survey: an image model draws it from a 3D render of open data. SEPTA's trolley, buses, and trains move on it from live reports, and rain or snow falls on it when it falls at Philadelphia International Airport.",
-    category: "Web app",
-    year: "2026",
-    role: "Solo build",
-    stack: ["Python", "three.js", "Qwen-Image-Edit-2511", "OpenSeadragon", "Cloudflare Pages"],
-    highlights: [
-      "Code, camera, and method come from Pixel Philly by Stephen Stirling (MIT license); the work here is the port to Media Borough, the drawing fixes, and the site",
-      "A 3D scene of the borough and its surroundings, from 14 credited open-data sources: 3,002 buildings with LiDAR heights and roof shapes, and 18,891 stylized trees",
-      "Rendered in 28 frames of 1,024 px and redrawn as pixel art by an AI image model (Qwen-Image-Edit-2511): an 8,192 by 5,120 pixel map (28 of its 40 cells), about 0.3 m per pixel",
-      "Drawing fixes: a window layout that keeps the image model off the map's empty cells, and rule-based repaints of water it lost and trolley rails it cut short on State Street",
-      "Live SEPTA vehicles and airport weather from one on-demand function beside a static site: sources are asked only while someone is looking",
-    ],
-    featured: false,
-    link: "https://media.cbetz.com",
-    repo: "https://github.com/cbetz/pixel-media",
   },
   ratebook: {
     title: "Ratebook",
@@ -127,7 +125,20 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
   },
   "confluence-agent-cli": {
     title: "Confluence Agent CLI",
-    oneLiner: "A git-like CLI that lets coding agents pull, edit, and push Confluence pages as local files",
+    pageTitle: "Confluence Agent CLI – Edit pages in Markdown",
+    oneLiner: "Pull Confluence Cloud pages into Markdown, review changes locally and push them back from the command line.",
+    modified: "2026-12-20",
+    content: richText(
+      heading("How do I edit a Confluence page locally?"),
+      paragraph(
+        "After ",
+        link("setting up the CLI", "https://github.com/cbetz/confluence-agent-cli#readme"),
+        ", run ", code("conf pull 123456 --out wiki"), " with your page ID in place of 123456. Edit the Markdown file in the ", code("wiki"), " folder, or ask a coding agent to make the change."
+      ),
+      paragraph(
+        "Run ", code("conf diff --dir wiki"), " to review the edits. Then use ", code("conf push --dir wiki --dry-run"), " to see what would be published. If someone has changed the page since you pulled it, the version check stops the push."
+      )
+    ),
     blurb:
       "Confluence Agent CLI gives AI coding agents a filesystem-native way to work with Confluence. It treats a Confluence page tree like a git repo: pull pages into local Markdown (with the raw storage HTML and attachments preserved), review changes as unified diffs, and push back with optimistic version checks that refuse to clobber remotely-edited pages. It detects lossy conversions when Confluence-specific macros are present and ships with a Claude agent skill documenting the recommended edit workflow.",
     category: "Developer tool",
@@ -135,10 +146,9 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
     role: "Solo build",
     stack: ["TypeScript", "Node.js", "Commander", "Confluence API", "Claude Skill"],
     highlights: [
-      "git-like pull / diff / push model over the Confluence Cloud REST API, natural for agents already thinking in version control",
-      "Preserves both agent-friendly Markdown and macro-safe storage HTML, refusing lossy pushes unless explicitly allowed",
-      "Optimistic version checks detect remote edits and prevent accidental overwrites",
-      "Ships as an npm package with a bundled Claude agent skill for AI-driven editing",
+      "Pull a tree of pages and attachments into a local folder.",
+      "Keep the original storage HTML alongside Markdown so you can check Confluence macros before publishing.",
+      "Use the bundled Claude skill to guide a coding agent through the same workflow.",
     ],
     featured: false,
     link: null,
@@ -272,6 +282,7 @@ export const PROJECT_POST_LINKS: Record<string, string[]> = Object.entries(
 export const PROJECT_ORDER = [
   "trove-project",
   "last-ehr",
+  "set-by-step",
   "pixel-media",
   "ratebook",
   "confluence-agent-cli",
@@ -286,14 +297,14 @@ export const PROJECT_ORDER = [
 ];
 
 export function enrichPortfolioItem(item: PortfolioItem): EnrichedPortfolioItem {
+  if (!Object.hasOwn(PROJECT_META, item.slug)) return item;
   const meta = PROJECT_META[item.slug];
-  if (!meta) return item;
   return {
     ...item,
     ...meta,
-    // Prefer Contentful's external link if present, else the curated one.
+    excerpt: Object.hasOwn(CASE_STUDIES, item.slug) ? meta.blurb : meta.oneLiner,
     link: item.link ?? meta.link ?? null,
-    tags: item.tags && item.tags.length > 0 ? item.tags : meta.stack,
+    tags: meta.stack,
   };
 }
 

@@ -1,19 +1,21 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/container";
+import { pageMetadata } from "@/lib/page-metadata";
 import ContactEmail from "@/components/contact-email";
 import ExperienceTimeline from "@/components/experience-timeline";
 import JsonLd from "@/components/json-ld";
 import { profilePageSchema } from "@/lib/schema";
 import { ALTITUDE_URL, PROFILE_IMAGE_URL, SOCIAL_LINKS } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Chris Betz, Head of Engineering at Altitude. Two decades building healthcare software, twice a CTO. Based in the Philadelphia area.",
-  alternates: { canonical: "/about" },
-};
+const DESCRIPTION =
+  "Chris Betz leads engineering at Altitude. Read about his work in healthcare AI, two CTO roles, education at Lehigh and side projects in Media, PA.";
+
+export const metadata = pageMetadata(
+  "/about",
+  "About – Healthcare engineering leadership",
+  DESCRIPTION
+);
 
 const QA = [
   {
@@ -46,7 +48,7 @@ export default function AboutPage() {
             width={120}
             height={120}
             priority
-            className="size-20 shrink-0 rounded-full object-cover ring-1 ring-hairline md:size-24"
+            className="size-20 shrink-0 rounded-full object-cover object-top ring-1 ring-hairline md:size-24"
           />
           <div>
             <p className="eyebrow mb-1">About</p>
@@ -100,8 +102,8 @@ export default function AboutPage() {
             shipping.
           </p>
           <p>
-            I&apos;m based just outside Philadelphia and studied Computer
-            Engineering at{" "}
+            I live in Media, Pennsylvania, just outside Philadelphia. I studied
+            Computer Engineering at{" "}
             <Link
               href="https://www.lehigh.edu"
               target="_blank"
@@ -110,18 +112,29 @@ export default function AboutPage() {
             >
               Lehigh University
             </Link>
-            . A long-running interest in gluten-free living explains a good
-            chunk of my side projects.
+            . My interest in gluten-free living inspired a few of my earliest
+            side projects.
+          </p>
+          <p>
+            Lately I’ve been working on{" "}
+            <Link href="/portfolio/set-by-step" className="u-link">
+              Set by Step
+            </Link>
+            , a library of interactive LEGO® building guides, and{" "}
+            <Link href="/portfolio/pixel-media" className="u-link">
+              Pixel Media
+            </Link>
+            , a pixel art map of my town, down to the trolley on State Street.
           </p>
         </div>
 
         <section className="mt-14">
-          <p className="eyebrow mb-5">Experience</p>
+          <h2 className="eyebrow mb-5">Experience</h2>
           <ExperienceTimeline />
         </section>
 
         <section className="mt-14">
-          <p className="eyebrow mb-5">In brief</p>
+          <h2 className="eyebrow mb-5">In brief</h2>
           <dl className="space-y-5">
             {QA.map(({ q, a }) => (
               <div key={q}>
@@ -135,7 +148,7 @@ export default function AboutPage() {
         </section>
 
         <section className="mt-14">
-          <p className="eyebrow mb-4">Elsewhere</p>
+          <h2 className="eyebrow mb-4">Elsewhere</h2>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (
               <li key={label}>

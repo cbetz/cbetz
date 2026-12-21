@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { CASE_STUDIES } from "./case-studies";
 import type { EnrichedPortfolioItem, PortfolioItem, Post } from "./types";
 import { FALLBACK_PORTFOLIO_ITEMS, FALLBACK_POSTS } from "./fallback";
 import { enrichPortfolioItem, sortProjects } from "./projects";
@@ -10,7 +12,13 @@ const HAS_CONTENTFUL = Boolean(
 );
 
 function enrichItems(items: PortfolioItem[]): EnrichedPortfolioItem[] {
-  return sortProjects(items.map(enrichPortfolioItem));
+  // Merge only the site-owned case studies. An unpublished CMS project
+  // must not reappear just because its metadata has a local fallback.
+  const bySlug = new Map(items.map((item) => [item.slug, item]));
+  for (const item of FALLBACK_PORTFOLIO_ITEMS) {
+    if (Object.hasOwn(CASE_STUDIES, item.slug)) bySlug.set(item.slug, item);
+  }
+  return sortProjects(Array.from(bySlug.values(), enrichPortfolioItem));
 }
 
 const POST_GRAPHQL_FIELDS = `
@@ -65,6 +73,7 @@ async function fetchGraphQL<T>(
   query: string,
   preview = false
 ): Promise<GraphQLResponse<T>> {
+  if (!HAS_CONTENTFUL) return {};
   try {
     const response = await fetch(
       `https://graphql.contentful.com/content/v1/spaces/${process.env.CONTENTFUL_SPACE_ID}`,
@@ -82,7 +91,7 @@ async function fetchGraphQL<T>(
       }
     );
     if (!response.ok) return {};
-    return response.json();
+    return await response.json();
   } catch {
     return {};
   }
@@ -183,33 +192,15 @@ export async function getPostAndMorePosts(
   return { post, morePosts };
 }
 
-// NOTE: queries portfolioItemCollection (not postCollection). The previous
-// version queried the wrong collection with portfolio-only fields, which
-// silently failed and kept portfolio items out of the sitemap + llms.txt.
-export async function getAllPortfolioItemsWithSlug(): Promise<PortfolioItem[]> {
-  if (!HAS_CONTENTFUL) return FALLBACK_PORTFOLIO_ITEMS;
-  const entries = await fetchGraphQL<PortfolioItemCollectionResponse>(
-    `query {
-      portfolioItemCollection(where: { slug_exists: true }, order: date_DESC) {
-        items {
-          ${PORTFOLIO_GRAPHQL_FIELDS}
-        }
-      }
-    }`
-  );
-  const items = entries.data?.portfolioItemCollection.items;
-  return items && items.length > 0 ? items : FALLBACK_PORTFOLIO_ITEMS;
-}
-
-export async function getAllPortfolioItems(
+// The portfolio is small. Share one request between metadata, detail and
+// related work, and use the same collection for the sitemap and indexes.
+export const getAllPortfolioItems = cache(async (
   preview: boolean
-): Promise<EnrichedPortfolioItem[]> {
+): Promise<EnrichedPortfolioItem[]> => {
   if (!HAS_CONTENTFUL) return enrichItems(FALLBACK_PORTFOLIO_ITEMS);
   const entries = await fetchGraphQL<PortfolioItemCollectionResponse>(
     `query {
-      portfolioItemCollection(order: date_DESC, preview: ${
-        preview ? "true" : "false"
-      }) {
+      portfolioItemCollection(where: { slug_exists: true }, order: date_DESC, preview: ${preview}) {
         items {
           ${PORTFOLIO_GRAPHQL_FIELDS}
         }
@@ -217,49 +208,20 @@ export async function getAllPortfolioItems(
     }`,
     preview
   );
-  const items = entries.data?.portfolioItemCollection.items;
-  return enrichItems(items && items.length > 0 ? items : FALLBACK_PORTFOLIO_ITEMS);
-}
+  const items = entries.data?.portfolioItemCollection?.items;
+  return enrichItems(items ?? FALLBACK_PORTFOLIO_ITEMS);
+});
 
 export async function getPortfolioItemAndMorePortfolioItems(
   slug: string,
   preview: boolean
-): Promise<{
-  post: EnrichedPortfolioItem | undefined;
-  morePosts: EnrichedPortfolioItem[];
-}> {
-  const entry = await fetchGraphQL<PortfolioItemCollectionResponse>(
-    `query {
-      portfolioItemCollection(where: { slug: "${slug}" }, preview: ${
-      preview ? "true" : "false"
-    }, limit: 1) {
-        items {
-          ${PORTFOLIO_GRAPHQL_FIELDS}
-        }
-      }
-    }`,
-    preview
-  );
-  const entries = await fetchGraphQL<PortfolioItemCollectionResponse>(
-    `query {
-      portfolioItemCollection(where: { slug_not_in: "${slug}" }, order: date_DESC, preview: ${
-      preview ? "true" : "false"
-    }, limit: 2) {
-        items {
-          ${PORTFOLIO_GRAPHQL_FIELDS}
-        }
-      }
-    }`,
-    preview
-  );
-  const rawPost =
-    entry.data?.portfolioItemCollection.items[0] ??
-    FALLBACK_PORTFOLIO_ITEMS.find((p) => p.slug === slug);
-  const rawMore =
-    entries.data?.portfolioItemCollection.items ??
-    FALLBACK_PORTFOLIO_ITEMS.filter((p) => p.slug !== slug).slice(0, 2);
+) {
+  const items = await getAllPortfolioItems(preview);
   return {
-    post: rawPost ? enrichPortfolioItem(rawPost) : undefined,
-    morePosts: enrichItems(rawMore),
+    post: items.find((item) => item.slug === slug),
+    morePosts: items
+      .filter((item) => item.slug !== slug)
+      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+      .slice(0, 2),
   };
 }

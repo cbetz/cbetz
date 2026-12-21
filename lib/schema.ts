@@ -126,7 +126,7 @@ export function collectionPageSchema(opts: {
 // Bumped by hand when the bio or career history actually changes. Emitting
 // `new Date()` here re-dated the profile on every request, which asserts a
 // freshness that isn't real and teaches Google to ignore the field.
-const PROFILE_MODIFIED = "2026-07-24";
+export const PROFILE_MODIFIED = "2026-12-20";
 
 export function profilePageSchema(path = "/about"): object {
   return {
@@ -166,16 +166,20 @@ export function creativeWorkSchema(item: {
   image?: string;
   date: string;
   slug: string;
+  modified?: string;
   link?: string | null;
   tags?: string[] | null;
 }): object {
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
+    "@id": `${SITE_URL}/portfolio/${item.slug}#project`,
+    mainEntityOfPage: `${SITE_URL}/portfolio/${item.slug}`,
     name: item.title,
     description: item.excerpt,
-    ...(item.image ? { image: item.image } : {}),
+    ...(item.image ? { image: new URL(item.image, SITE_URL).href } : {}),
     datePublished: item.date,
+    dateModified: item.modified ?? item.date,
     url: item.link ?? `${SITE_URL}/portfolio/${item.slug}`,
     ...(item.tags && item.tags.length > 0
       ? { keywords: item.tags.join(", ") }

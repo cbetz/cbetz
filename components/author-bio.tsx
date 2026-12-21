@@ -10,7 +10,7 @@ export default function AuthorBio() {
         alt="Chris Betz"
         width={56}
         height={56}
-        className="size-12 shrink-0 rounded-full object-cover ring-1 ring-hairline"
+        className="size-12 shrink-0 rounded-full object-cover object-top ring-1 ring-hairline"
       />
       <div>
         <p className="font-medium">

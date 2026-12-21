@@ -4,6 +4,7 @@ export type ContentfulAsset = {
   url: string;
   width: number;
   height: number;
+  alt?: string;
   blurDataURL?: string;
 };
 
@@ -34,18 +35,22 @@ export type ProjectCategory =
   | "Web app"
   | "Mobile app";
 
-// Curated editorial metadata, keyed by slug, layered on top of Contentful
-// (which owns the cover image and rich-text body). Lets the index render as
-// typographic rows with a category, year, normalized stack, and highlights.
+// Curated fields override the CMS where a project has a local write-up.
 export type ProjectMeta = {
   title: string;
+  pageTitle?: string;
+  date?: string;
+  modified?: string;
+  coverImage?: ContentfulAsset;
+  content?: Post["content"];
+  action?: string;
   oneLiner: string;
   blurb: string;
   category: ProjectCategory;
   year: string;
   role: string;
   stack: string[];
-  highlights: string[];
+  highlights?: string[];
   featured: boolean;
   link?: string | null;
   repo?: string | null;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 
 type Item = {
   slug: string;
@@ -32,7 +32,7 @@ export default function MoreItems({ title, items, hrefPrefix }: Props) {
                 dateTime={item.date}
                 className="shrink-0 font-mono text-xs uppercase tracking-wide tabular-nums text-muted-foreground"
               >
-                {format(new Date(item.date), "MMM d, yyyy")}
+                {format(parseISO(item.date), "MMM d, yyyy")}
               </time>
             </Link>
           </li>
