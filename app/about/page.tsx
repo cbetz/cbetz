@@ -80,26 +80,25 @@ export default function AboutPage() {
             >
               Altitude
             </Link>
-            , where we build clinical intelligence software for chronic
-            condition management: AI that helps primary care teams manage
-            conditions like hypertension, diabetes, and heart failure, and
-            extends their reach between visits.
+            , where we build AI tools that help primary care teams manage
+            hypertension, diabetes and heart failure between visits.
           </p>
           <p>
             I&apos;ve spent two decades building healthcare software. I started
             as an engineer at Take Care Health (acquired by Walgreens), spent
             nine years as CTO of New Ocean Health building an engineering org
             and product suite from scratch, led engineering at Brightside
-            Health, and was CTO of aptihealth before joining Altitude. The
-            thread runs straight through: hard, regulated problems where the
-            software has to actually work.
+            Health, and was CTO of aptihealth before joining Altitude.
           </p>
           <p>
-            I care about small teams that own their outcomes, and I treat AI as
-            a tool aimed at real problems, not a demo. In healthcare,
-            correctness and trust matter more than almost anywhere else, so I
-            put as much energy into evaluation, security, and governance as into
-            shipping.
+            I like working in small teams that can follow a problem all the
+            way through. For example, when someone declines an AI assistant’s
+            proposed edit to a patient chart, how do we know the chart stayed
+            the same? I wrote about{" "}
+            <Link href="/blog/verify-fhir-writes-after-rejection" className="u-link">
+              how I tested that in Last EHR
+            </Link>
+            , an open-source project of mine.
           </p>
           <p>
             I live in Media, Pennsylvania, just outside Philadelphia. I studied

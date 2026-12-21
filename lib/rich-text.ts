@@ -30,6 +30,10 @@ export function paragraph(...parts: (string | Inline | Text)[]): TopLevelBlock {
   };
 }
 
+export function codeBlock(value: string): TopLevelBlock {
+  return { ...paragraph(code(value)), data: { codeBlock: true } };
+}
+
 export function heading(title: string): TopLevelBlock {
   return { nodeType: BLOCKS.HEADING_2, data: {}, content: [text(title)] };
 }

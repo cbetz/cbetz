@@ -11,11 +11,10 @@ import RelatedLinks from "@/components/related-links";
 import { Separator } from "@/components/ui/separator";
 import {
   getAllPortfolioItems,
-  getAllPostsForHome,
+  getAllPosts,
   getPortfolioItemAndMorePortfolioItems,
 } from "@/lib/api";
 import { withBlur } from "@/lib/blur";
-import { withoutMovedPosts } from "@/lib/moved";
 import { PROJECT_POST_LINKS } from "@/lib/projects";
 import { breadcrumbSchema, creativeWorkSchema } from "@/lib/schema";
 
@@ -81,7 +80,7 @@ export default async function PortfolioItemPage({
   const relatedPostSlugs = PROJECT_POST_LINKS[slug] ?? [];
   const relatedPosts =
     relatedPostSlugs.length > 0
-      ? withoutMovedPosts(await getAllPostsForHome(preview))
+      ? (await getAllPosts(preview))
           .filter((p) => relatedPostSlugs.includes(p.slug))
           .map((p) => ({
             href: `/blog/${p.slug}`,
@@ -131,6 +130,7 @@ export default async function PortfolioItemPage({
           coverImage={post.coverImage}
           tags={facts.length ? undefined : post.tags}
           externalLink={post.link}
+          projectSlug={post.slug}
           action={post.action}
           repoLink={post.repo}
         />

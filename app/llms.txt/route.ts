@@ -1,17 +1,15 @@
-import { getAllPortfolioItems, getAllPostsWithSlug } from "@/lib/api";
-import { withoutMovedPosts } from "@/lib/moved";
+import { getAllPortfolioItems, getAllPosts } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 
 export async function GET() {
   const [posts, items] = await Promise.all([
-    getAllPostsWithSlug(),
+    getAllPosts(false),
     getAllPortfolioItems(false),
   ]);
 
-  const livePosts = withoutMovedPosts(posts ?? []);
   const postLines =
-    livePosts.length > 0
-      ? livePosts.map(
+    posts.length > 0
+      ? posts.map(
           (p) =>
             `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.excerpt}`
         )

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, STIX_Two_Text } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
+import SiteAnalytics from "@/components/site-analytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { draftMode } from "next/headers";
 import Alert from "@/components/alert";
@@ -103,7 +103,7 @@ export default async function RootLayout({
             </main>
             <Footer />
           </div>
-          <Analytics />
+          {!preview && <SiteAnalytics />}
           <SpeedInsights />
         </ThemeProvider>
       </body>

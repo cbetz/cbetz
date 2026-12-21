@@ -17,6 +17,7 @@ type Props = {
   coverImage?: ContentfulAsset;
   tags?: string[] | null;
   externalLink?: string | null;
+  projectSlug?: string;
   repoLink?: string | null;
   byline?: boolean;
 };
@@ -31,20 +32,21 @@ export default function ArticleHeader({
   coverImage,
   tags,
   externalLink,
+  projectSlug,
   repoLink,
   byline = true,
 }: Props) {
   return (
     <header className="mb-10">
       <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+        <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
           {breadcrumb.map((crumb, i) => {
             const last = i === breadcrumb.length - 1;
             return (
-              <li key={crumb.href} className="flex items-center gap-1.5">
+              <li key={crumb.href} className="flex min-w-0 items-center gap-1.5 not-last:shrink-0">
                 {i > 0 && <span aria-hidden>/</span>}
                 {last ? (
-                  <span className="text-foreground" aria-current="page">
+                  <span className="truncate text-foreground" aria-current="page">
                     {crumb.name}
                   </span>
                 ) : (
@@ -107,6 +109,7 @@ export default function ArticleHeader({
           {externalLink && (
             <a
               href={externalLink}
+              data-launch={projectSlug}
               target="_blank"
               rel="noreferrer"
               className="u-link inline-flex items-center gap-1"

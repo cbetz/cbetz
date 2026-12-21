@@ -40,6 +40,9 @@ export default function Hero() {
           <Button asChild className="h-10 px-5">
             <Link href="/#contact">Get in touch</Link>
           </Button>
+          <Link href="#side-projects" className="u-link text-sm font-medium">
+            Recent projects
+          </Link>
           <ul className="flex items-center gap-4">
             {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (
               <li key={label}>

@@ -9,16 +9,15 @@ import MoreItems from "@/components/more-items";
 import PostBody from "@/components/post-body";
 import RelatedLinks from "@/components/related-links";
 import { Separator } from "@/components/ui/separator";
-import { getAllPostsWithSlug, getPostAndMorePosts } from "@/lib/api";
+import { getAllPosts, getPostAndMorePosts } from "@/lib/api";
 import { withBlur } from "@/lib/blur";
-import { withoutMovedPosts } from "@/lib/moved";
 import { POST_PROJECT_LINKS, PROJECT_META } from "@/lib/projects";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const allPosts = withoutMovedPosts(await getAllPostsWithSlug());
+  const allPosts = await getAllPosts(false);
   return allPosts.map(({ slug }) => ({ slug }));
 }
 
@@ -36,7 +35,10 @@ export async function generateMetadata({
     description: post.excerpt,
     alternates: {
       canonical: `/blog/${post.slug}`,
-      types: { "text/markdown": `/blog/${post.slug}/raw.md` },
+      types: {
+        "text/markdown": `/blog/${post.slug}/raw.md`,
+        "application/rss+xml": "/feed.xml",
+      },
     },
     openGraph: {
       type: "article",
@@ -100,6 +102,7 @@ export default async function Post({ params }: { params: Params }) {
             { name: post.title, href: `/blog/${post.slug}` },
           ]}
           title={post.title}
+          summary={post.excerpt}
           date={post.date}
           coverImage={post.coverImage}
         />
@@ -113,7 +116,7 @@ export default async function Post({ params }: { params: Params }) {
       <div className="mt-16">
         <MoreItems
           title="More writing"
-          items={withoutMovedPosts(morePosts)}
+          items={morePosts}
           hrefPrefix="/blog"
         />
       </div>

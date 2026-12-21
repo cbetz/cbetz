@@ -1,17 +1,15 @@
 import type { MetadataRoute } from "next";
-import { getAllPortfolioItems, getAllPostsWithSlug } from "@/lib/api";
-import { withoutMovedPosts } from "@/lib/moved";
+import { getAllPortfolioItems, getAllPosts } from "@/lib/api";
 import { PROFILE_MODIFIED } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, items] = await Promise.all([
-    getAllPostsWithSlug(),
+    getAllPosts(false),
     getAllPortfolioItems(false),
   ]);
 
-  const livePosts = withoutMovedPosts(posts);
-  const postRoutes = livePosts.map((post) => ({
+  const postRoutes = posts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.date),
   }));

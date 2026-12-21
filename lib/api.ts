@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { ARTICLES } from "./articles";
+import { withoutMovedPosts } from "./moved";
 import { CASE_STUDIES } from "./case-studies";
 import type { EnrichedPortfolioItem, PortfolioItem, Post } from "./types";
 import { FALLBACK_PORTFOLIO_ITEMS, FALLBACK_POSTS } from "./fallback";
@@ -71,7 +73,8 @@ type GraphQLResponse<T> = {
 
 async function fetchGraphQL<T>(
   query: string,
-  preview = false
+  preview = false,
+  variables: Record<string, string> = {}
 ): Promise<GraphQLResponse<T>> {
   if (!HAS_CONTENTFUL) return {};
   try {
@@ -87,7 +90,7 @@ async function fetchGraphQL<T>(
               : process.env.CONTENTFUL_ACCESS_TOKEN
           }`,
         },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, variables }),
       }
     );
     if (!response.ok) return {};
@@ -109,87 +112,45 @@ export async function getPreviewPostBySlug(
   slug: string
 ): Promise<Post | undefined> {
   const entry = await fetchGraphQL<PostCollectionResponse>(
-    `query {
-      postCollection(where: { slug: "${slug}" }, preview: true, limit: 1) {
-        items {
-          ${POST_GRAPHQL_FIELDS}
-        }
+    `query PreviewPost($slug: String!) {
+      postCollection(where: { slug: $slug }, preview: true, limit: 1) {
+        items { ${POST_GRAPHQL_FIELDS} }
       }
     }`,
-    true
+    true,
+    { slug }
   );
   return (
-    entry.data?.postCollection.items[0] ??
-    FALLBACK_POSTS.find((p) => p.slug === slug)
+    entry.data?.postCollection?.items[0] ??
+    FALLBACK_POSTS.find((post) => post.slug === slug)
   );
 }
 
-export async function getAllPostsWithSlug(): Promise<Post[]> {
-  if (!HAS_CONTENTFUL) return FALLBACK_POSTS;
+// Use one collection for the blog, article pages, related links and feeds.
+// Local articles ship with the code and own their slugs in every environment.
+export const getAllPosts = cache(async (preview: boolean): Promise<Post[]> => {
   const entries = await fetchGraphQL<PostCollectionResponse>(
     `query {
-      postCollection(where: { slug_exists: true }, order: date_DESC) {
-        items {
-          ${POST_GRAPHQL_FIELDS}
-        }
-      }
-    }`
-  );
-  const items = entries.data?.postCollection.items;
-  return items && items.length > 0 ? items : FALLBACK_POSTS;
-}
-
-export async function getAllPostsForHome(preview: boolean): Promise<Post[]> {
-  if (!HAS_CONTENTFUL) return FALLBACK_POSTS;
-  const entries = await fetchGraphQL<PostCollectionResponse>(
-    `query {
-      postCollection(order: date_DESC, preview: ${preview ? "true" : "false"}) {
-        items {
-          ${POST_GRAPHQL_FIELDS}
-        }
+      postCollection(where: { slug_exists: true }, order: date_DESC, preview: ${preview}) {
+        items { ${POST_GRAPHQL_FIELDS} }
       }
     }`,
     preview
   );
-  const items = entries.data?.postCollection.items;
-  return items && items.length > 0 ? items : FALLBACK_POSTS;
-}
+  const items = entries.data?.postCollection?.items ?? FALLBACK_POSTS;
+  const posts = new Map(items.map((post) => [post.slug, post]));
+  for (const article of ARTICLES) posts.set(article.slug, article);
+  return withoutMovedPosts(Array.from(posts.values())).sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date)
+  );
+});
 
-export async function getPostAndMorePosts(
-  slug: string,
-  preview: boolean
-): Promise<{ post: Post | undefined; morePosts: Post[] }> {
-  const entry = await fetchGraphQL<PostCollectionResponse>(
-    `query {
-      postCollection(where: { slug: "${slug}" }, preview: ${
-      preview ? "true" : "false"
-    }, limit: 1) {
-        items {
-          ${POST_GRAPHQL_FIELDS}
-        }
-      }
-    }`,
-    preview
-  );
-  const entries = await fetchGraphQL<PostCollectionResponse>(
-    `query {
-      postCollection(where: { slug_not_in: "${slug}" }, order: date_DESC, preview: ${
-      preview ? "true" : "false"
-    }, limit: 2) {
-        items {
-          ${POST_GRAPHQL_FIELDS}
-        }
-      }
-    }`,
-    preview
-  );
-  const post =
-    entry.data?.postCollection.items[0] ??
-    FALLBACK_POSTS.find((p) => p.slug === slug);
-  const morePosts =
-    entries.data?.postCollection.items ??
-    FALLBACK_POSTS.filter((p) => p.slug !== slug).slice(0, 2);
-  return { post, morePosts };
+export async function getPostAndMorePosts(slug: string, preview: boolean) {
+  const posts = await getAllPosts(preview);
+  return {
+    post: posts.find((post) => post.slug === slug),
+    morePosts: posts.filter((post) => post.slug !== slug).slice(0, 2),
+  };
 }
 
 // The portfolio is small. Share one request between metadata, detail and

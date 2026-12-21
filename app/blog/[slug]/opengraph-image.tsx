@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { getPostAndMorePosts } from "@/lib/api";
 
 export const alt = "Writing by Chris Betz";
@@ -65,7 +65,7 @@ export default async function OpengraphImage({ params }: { params: Params }) {
                 letterSpacing: "-0.01em",
               }}
             >
-              {format(new Date(date), "MMMM d, yyyy")}
+              {format(parseISO(date), "MMMM d, yyyy")}
             </div>
           )}
         </div>

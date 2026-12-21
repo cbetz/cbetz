@@ -264,6 +264,10 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
 // pairs give each project an inbound link from an indexed post, and give each
 // post an onward path for readers who want the code.
 export const POST_PROJECT_LINKS: Record<string, string[]> = {
+  "verify-fhir-writes-after-rejection": ["last-ehr"],
+  "syncing-lego-video-and-3d": ["set-by-step"],
+  "pixel-media-trolley-tracks": ["pixel-media"],
+  "edit-confluence-pages-in-markdown": ["confluence-agent-cli"],
   "rate-sheet-is-half-your-bill": ["ratebook"],
   "same-brain-two-pairs-of-eyes": ["taskproof"],
 };

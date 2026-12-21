@@ -11,6 +11,10 @@ function renderNodes(nodes: readonly (Block | Inline | Text)[]): string {
 function renderNode(node: Node): string {
   switch (node.nodeType) {
     case "paragraph":
+      if (node.data.codeBlock) {
+        const code = (node as Block).content[0] as Text;
+        return "```\n" + code.value + "\n```\n\n";
+      }
       return renderInline((node as Block).content) + "\n\n";
     case "heading-1":
       return "# " + renderInline((node as Block).content) + "\n\n";

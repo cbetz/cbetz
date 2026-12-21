@@ -150,7 +150,7 @@ export function blogPostingSchema(post: {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
-    ...(post.image ? { image: post.image } : {}),
+    image: new URL(post.image ?? `/blog/${post.slug}/opengraph-image`, SITE_URL).href,
     datePublished: post.date,
     dateModified: post.date,
     author: { "@id": PERSON_ID },

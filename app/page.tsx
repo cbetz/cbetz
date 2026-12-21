@@ -10,8 +10,7 @@ import JsonLd from "@/components/json-ld";
 import RecentPosts from "@/components/recent-posts";
 import SectionHeading from "@/components/section-heading";
 import WorkList from "@/components/work-list";
-import { getAllPortfolioItems, getAllPostsForHome } from "@/lib/api";
-import { withoutMovedPosts } from "@/lib/moved";
+import { getAllPortfolioItems, getAllPosts } from "@/lib/api";
 import { profilePageSchema } from "@/lib/schema";
 import { withBlur } from "@/lib/blur";
 
@@ -30,7 +29,7 @@ function MoreLink({ href, children }: { href: string; children: string }) {
 export default async function Home() {
   const { isEnabled: preview } = await draftMode();
   const [allPosts, items] = await Promise.all([
-    getAllPostsForHome(preview),
+    getAllPosts(preview),
     getAllPortfolioItems(preview),
   ]);
 
@@ -48,7 +47,7 @@ export default async function Home() {
   const sideProjects = items.filter(
     (i) => !i.featured && i.slug !== featured?.slug
   );
-  const recentPosts = withoutMovedPosts(allPosts).slice(0, 3);
+  const recentPosts = allPosts.slice(0, 4);
 
   return (
     <Container>
@@ -74,7 +73,7 @@ export default async function Home() {
       )}
 
       {sideProjects.length > 0 && (
-        <section className="mt-16 md:mt-24">
+        <section id="side-projects" className="mt-16 scroll-mt-20 md:mt-24">
           <SectionHeading
             title="Side projects"
             action={<MoreLink href="/portfolio">All work</MoreLink>}

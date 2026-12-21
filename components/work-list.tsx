@@ -84,6 +84,7 @@ export default function WorkList({
               {link && (
                 <a
                   href={link}
+                  data-launch={slug}
                   target="_blank"
                   rel="noreferrer"
                   className="u-link mt-3 inline-flex items-center gap-1 text-sm font-medium"
