@@ -1,4 +1,4 @@
-import { richText } from "./rich-text";
+import { link, paragraph, richText } from "./rich-text";
 import type { PortfolioItem, Post } from "./types";
 import { PROJECT_META, PROJECT_ORDER } from "./projects";
 import { PROFILE_IMAGE_URL } from "./site";
@@ -20,10 +20,13 @@ export const FALLBACK_POSTS: Post[] = [
     date: "2021-04-09",
     author: AUTHOR,
     excerpt:
-      "A hands-on walkthrough of building a React Native image labeler end to end with AWS Amplify: auth, a GraphQL API, DataStore, Storage, and Predictions.",
+      "Build a React Native app that uploads a photo to AWS Amplify, uses Predictions to identify objects and saves the labels with the image.",
     content: richText(
-      "A step-by-step build of a React Native image labeler powered by AWS Amplify: authentication, a GraphQL API, offline-first DataStore, file Storage, and the Predictions category for image labeling.",
-      "Read the full post on the live site; the complete walkthrough lives in Contentful.",
+      paragraph(
+        "The ",
+        link("full walkthrough on DEV", "https://dev.to/cbetz/image-labeler-app-aws-amplify-auth-api-graphql-datastore-storage-predictions-react-native-3ap3"),
+        " covers authentication, GraphQL, DataStore, Storage and Predictions."
+      ),
     ),
   },
   {

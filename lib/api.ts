@@ -126,6 +126,25 @@ export async function getPreviewPostBySlug(
   );
 }
 
+// Some older imports include the title again as the first body block.
+// Both the article template and Markdown renderer supply their own heading.
+function normalizePost(post: Post): Post {
+  const doc = post.content.json;
+  const first = doc.content[0];
+  if (first?.nodeType !== "heading-1") return post;
+  const heading = first.content.map((part) => "value" in part ? part.value : "").join("");
+  if (heading.trim() !== post.title.trim()) return post;
+
+  const fallback = FALLBACK_POSTS.find((item) => item.slug === post.slug);
+  return {
+    ...post,
+    excerpt: post.excerpt === "Ready? Let's get started!" && fallback
+      ? fallback.excerpt
+      : post.excerpt,
+    content: { json: { ...doc, content: doc.content.slice(1) } },
+  };
+}
+
 // Use one collection for the blog, article pages, related links and feeds.
 // Local articles ship with the code and own their slugs in every environment.
 export const getAllPosts = cache(async (preview: boolean): Promise<Post[]> => {
@@ -138,7 +157,7 @@ export const getAllPosts = cache(async (preview: boolean): Promise<Post[]> => {
     preview
   );
   const items = entries.data?.postCollection?.items ?? FALLBACK_POSTS;
-  const posts = new Map(items.map((post) => [post.slug, post]));
+  const posts = new Map(items.map((post) => [post.slug, normalizePost(post)]));
   for (const article of ARTICLES) posts.set(article.slug, article);
   return withoutMovedPosts(Array.from(posts.values())).sort(
     (a, b) => Date.parse(b.date) - Date.parse(a.date)

@@ -28,6 +28,9 @@ test("published articles and projects are discoverable together", async (t) => {
     const path = new URL(url).pathname;
     if (path.startsWith("/blog/")) {
       assert.ok(rss.includes(`<link>${url}</link>`), `Missing from RSS: ${url}`);
+      const [html, md] = await Promise.all([read(path), read(path + "/raw.md")]);
+      assert.equal(html.match(/<h1\b/g)?.length, 1, path);
+      assert.equal(md.match(/^# /gm)?.length, 1, path + "/raw.md");
     }
     if (/^\/(blog|portfolio)\//.test(path)) {
       assert.ok(index.includes(`](${url})`), `Missing from llms.txt: ${url}`);
